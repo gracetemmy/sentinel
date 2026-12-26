@@ -39,6 +39,12 @@ const client = new SuiGrpcClient({ network: "testnet", baseUrl: "https://fullnod
 
 const results = [];
 const txs = [];
+const skipped = [];
+function skip(name) {
+  skipped.push(name);
+  console.log(`  SKIP  ${name}  — needs TURSO_DATABASE_URL/TURSO_AUTH_TOKEN for the deployed database`);
+}
+
 function check(name, ok, detail = "") {
   results.push({ name, ok: !!ok, detail });
   console.log(`${ok ? "  PASS" : "  FAIL"}  ${name}${detail ? `  — ${detail}` : ""}`);
@@ -165,11 +171,15 @@ async function main() {
   check("0.2 SUI in SENTINEL → BLOCK (over the 0.1 SUI hard limit)", big.status === "denied" && big.evaluation.reasonCodes.includes("TRANSACTION_LIMIT_EXCEEDED"), big.evaluation.reasonCodes.join(","));
   const overApproval = ownerTxAborts(approveArgs(200000000, "over-limit"));
   check("Even the owner's approval for 0.2 SUI is refused by the contract", abortCode(overApproval) === 5, `abort ${abortCode(overApproval)} (EOverActionLimit)`);
-  const key = await stolenAgentKey(alpha.id);
-  const bigBypass = await bypass(chain, key, A, 200000000n);
-  check("Compromised backend, agent's own key, 0.2 SUI direct call → contract refuses", bigBypass === 7, `abort ${bigBypass} (ENeedsApproval; and no approval above the hard limit can exist)`);
-  check("Compromised backend, 0.06 SUI without approval → contract refuses", (await bypass(chain, key, A, 60000000n)) === 7, "abort 7 (ENeedsApproval)");
-  check("Compromised backend, pay unapproved Supplier C → contract refuses", (await bypass(chain, key, C, 10000000n)) === 4, "abort 4 (ESupplierNotApproved)");
+  // The agent's key lives in the server's database: locally the file, deployed the Turso database.
+  const key = process.env.TURSO_DATABASE_URL || /localhost|127\.0\.0\.1/.test(BASE) ? await stolenAgentKey(alpha.id) : null;
+  const bigBypass = key ? await bypass(chain, key, A, 200000000n) : null;
+  if (!key) skip("Compromised backend, agent's own key, 0.2 SUI direct call → contract refuses");
+  else check("Compromised backend, agent's own key, 0.2 SUI direct call → contract refuses", bigBypass === 7, `abort ${bigBypass} (ENeedsApproval; and no approval above the hard limit can exist)`);
+  if (!key) skip("Compromised backend, 0.06 SUI without approval → contract refuses");
+  else check("Compromised backend, 0.06 SUI without approval → contract refuses", (await bypass(chain, key, A, 60000000n)) === 7, "abort 7 (ENeedsApproval)");
+  if (!key) skip("Compromised backend, pay unapproved Supplier C → contract refuses");
+  else check("Compromised backend, pay unapproved Supplier C → contract refuses", (await bypass(chain, key, C, 10000000n)) === 4, "abort 4 (ESupplierNotApproved)");
   const strangerTry = ownerTxAborts(["--move-call", `${PKG}::agent_vault::execute`, `@${chain.profileId}`, `@${chain.vaultId}`, `"stranger"`, `@${A}`, "10000000", "@0x6"]);
   check("Any other key (here the owner's) cannot spend as the agent", abortCode(strangerTry) === 1, `abort ${abortCode(strangerTry)} (ENotAgentSigner)`);
 
@@ -180,7 +190,8 @@ async function main() {
   await app("confirmChainStatus", { agentId: alpha.id, status: "paused", digest: pauseTx });
   const whilePaused = await pay(0.01);
   check("Paused: SENTINEL blocks the request", whilePaused.status === "denied" && whilePaused.evaluation.reasonCodes.includes("AGENT_NOT_ACTIVE"));
-  check("Paused: a direct contract call with the agent's key is refused on-chain", (await bypass(chain, key, A, 10000000n)) === 2, "abort 2 (EPaused)");
+  if (!key) skip("Paused: a direct contract call with the agent's key is refused on-chain");
+  else check("Paused: a direct contract call with the agent's key is refused on-chain", (await bypass(chain, key, A, 10000000n)) === 2, "abort 2 (EPaused)");
   await app("setStatus", { agentId: alpha.id, status: "active" });
   const resumeTx = ownerTx("Owner resumes Alpha on Sui", ["--move-call", `${PKG}::agent_registry::resume`, `@${chain.profileId}`]);
   await sleep(2500);
@@ -197,10 +208,11 @@ async function main() {
   const revokeTx = ownerTx("Owner revokes Alpha on Sui (permanent)", ["--move-call", `${PKG}::agent_registry::revoke`, `@${chain.profileId}`]);
   await sleep(2500);
   await app("confirmChainStatus", { agentId: alpha.id, status: "revoked", digest: revokeTx });
-  check("Revoked: a direct call with the agent's key is refused on-chain", (await bypass(chain, key, A, 10000000n)) === 13, "abort 13 (ERevoked)");
+  if (!key) skip("Revoked: a direct call with the agent's key is refused on-chain");
+  else check("Revoked: a direct call with the agent's key is refused on-chain", (await bypass(chain, key, A, 10000000n)) === 13, "abort 13 (ERevoked)");
   const resumeAfterRevoke = ownerTxAborts(["--move-call", `${PKG}::agent_registry::resume`, `@${chain.profileId}`]);
   check("Revocation cannot be undone, even by the owner", abortCode(resumeAfterRevoke) === 102, `abort ${abortCode(resumeAfterRevoke)} (ERevoked)`);
-  const agentWithdraw = await (async () => {
+  const agentWithdraw = !key ? null : await (async () => {
     const tx = new Transaction();
     tx.setSender(key.toSuiAddress());
     tx.setGasOwner(Ed25519Keypair.fromSecretKey(env.SUI_OPERATOR_SECRET).toSuiAddress());
@@ -213,7 +225,8 @@ async function main() {
       return abortCode(String(e.message));
     }
   })();
-  check("The agent's key cannot withdraw from the vault", agentWithdraw === 0, `abort ${agentWithdraw} (ENotOwner)`);
+  if (!key) skip("The agent's key cannot withdraw from the vault");
+  else check("The agent's key cannot withdraw from the vault", agentWithdraw === 0, `abort ${agentWithdraw} (ENotOwner)`);
   const left = FUND - 30000000 - 80000000 - 20000000;
   ownerTx("Owner withdraws what is left after revocation", [
     "--move-call", `${PKG}::agent_vault::withdraw`, `@${chain.vaultId}`, String(left), "--assign", "back", "--transfer-objects", "[back]", `@${owner}`,
@@ -221,11 +234,11 @@ async function main() {
   check(`Owner recovered the remaining ${left / 1e9} SUI`, true, `${left / 1e9} SUI`);
 
   const passed = results.filter((r) => r.ok).length;
-  console.log(`\n${passed}/${results.length} checks passed.\n\nTransactions:`);
+  console.log(`\n${passed}/${results.length} checks passed${skipped.length ? `, ${skipped.length} skipped` : ""}.\n\nTransactions:`);
   for (const t of txs) console.log(`  ${t.label}: ${t.url}`);
   writeFileSync(
     fileURLToPath(new URL("./sui-testnet-e2e-report.json", import.meta.url)),
-    JSON.stringify({ ranAt: new Date().toISOString(), package: PKG, agent: alpha.id, profile: chain.profileId, vault: chain.vaultId, signer, owner, passed, total: results.length, results, transactions: txs }, null, 2),
+    JSON.stringify({ ranAt: new Date().toISOString(), package: PKG, agent: alpha.id, profile: chain.profileId, vault: chain.vaultId, signer, owner, passed, total: results.length, skipped, results, transactions: txs }, null, 2),
   );
   process.exit(passed === results.length ? 0 : 1);
 }

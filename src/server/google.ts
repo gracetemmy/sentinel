@@ -10,12 +10,18 @@ import type { NextRequest } from "next/server";
 
 export const GOOGLE_STATE_COOKIE = "sentinel_google_oauth";
 
+/** Reads a setting without the stray spaces or line breaks that copy-paste into a dashboard can add. */
+const setting = (name: string) => process.env[name]?.trim() || undefined;
+
+export const googleClientId = () => setting("GOOGLE_CLIENT_ID");
+const googleClientSecret = () => setting("GOOGLE_CLIENT_SECRET");
+
 export function googleConfigured() {
-  return !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+  return !!(googleClientId() && googleClientSecret());
 }
 
 export function appOrigin(req: NextRequest) {
-  return process.env.APP_URL?.replace(/\/$/, "") ?? req.nextUrl.origin;
+  return setting("APP_URL")?.replace(/\/$/, "") ?? req.nextUrl.origin;
 }
 
 export const redirectUri = (req: NextRequest) => `${appOrigin(req)}/api/auth/google/callback`;
@@ -28,8 +34,8 @@ export async function exchangeCode(req: NextRequest, code: string, verifier: str
     headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       code,
-      client_id: process.env.GOOGLE_CLIENT_ID!,
-      client_secret: process.env.GOOGLE_CLIENT_SECRET!,
+      client_id: googleClientId()!,
+      client_secret: googleClientSecret()!,
       redirect_uri: redirectUri(req),
       grant_type: "authorization_code",
       code_verifier: verifier,

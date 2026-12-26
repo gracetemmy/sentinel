@@ -1,33 +1,41 @@
 {
-  "ranAt": "2026-12-26T09:48:57.197Z",
+  "ranAt": "2026-12-26T10:50:58.811Z",
   "package": "0xc73bb6f3143fd0bfcad897bfeaf65ab6307d0cc087420012bb501509ad2d3313",
-  "agent": "agt_d737fcf912fe",
-  "profile": "0x60fefefb805bdb154be6fb5da000ef72f658b9448af4ec767e278cd1ad0af719",
-  "vault": "0xc9f9e1e2c4e7afcf11f4b03a0f2889b2eba64ec63c1813f3aa46f4adfd8485ef",
-  "signer": "0x6c2df0801db8cd247d05b7d4a773769ebfcfcb17400e9d98af3886381daa9534",
+  "agent": "agt_fa9ff5a190cc",
+  "profile": "0x5808413fb5d75aa9efbda61e1c036d38d9d7b11536b826ce755a8e460d1b6b70",
+  "vault": "0x355f507cbd37c28d0f50eb9bb69c753ed76918114a07e8c19f2894e3f3612a9d",
+  "signer": "0xb466fdf87d0c86f0448f46ab84ff3107b94c7f2efc3a687fa19506dc9a52b9d0",
   "owner": "0x2bfdedd0badd9b582a2492a225e4536a85007afc6b99fecee2373d8badb1f928",
-  "passed": 21,
-  "total": 21,
+  "passed": 15,
+  "total": 15,
+  "skipped": [
+    "Compromised backend, agent's own key, 0.2 SUI direct call → contract refuses",
+    "Compromised backend, 0.06 SUI without approval → contract refuses",
+    "Compromised backend, pay unapproved Supplier C → contract refuses",
+    "Paused: a direct contract call with the agent's key is refused on-chain",
+    "Revoked: a direct call with the agent's key is refused on-chain",
+    "The agent's key cannot withdraw from the vault"
+  ],
   "results": [
     {
       "name": "Alpha exists in SENTINEL with the scaled policy",
       "ok": true,
-      "detail": "agt_d737fcf912fe"
+      "detail": "agt_fa9ff5a190cc"
     },
     {
       "name": "SENTINEL provisions Alpha's own managed signing key",
       "ok": true,
-      "detail": "0x6c2df0801db8cd247d05b7d4a773769ebfcfcb17400e9d98af3886381daa9534"
+      "detail": "0xb466fdf87d0c86f0448f46ab84ff3107b94c7f2efc3a687fa19506dc9a52b9d0"
     },
     {
       "name": "SENTINEL verified the registration and vault on-chain",
       "ok": true,
-      "detail": "profile 0x60fefefb80… vault 0xc9f9e1e2c4…"
+      "detail": "profile 0x5808413fb5… vault 0x355f507cbd…"
     },
     {
       "name": "0.03 SUI to Supplier A → ALLOW, paid on-chain by Alpha's own key",
       "ok": true,
-      "detail": "3HnhBJNdV56UcTFZucTGMcvjdnvchdaTP1bGtAeSrqzh"
+      "detail": "KvUwv3tFSJDETrMM7j6FfmPivYaEFoPSVTe6ctpPfVe"
     },
     {
       "name": "0.08 SUI → REQUIRE_APPROVAL, nothing paid",
@@ -42,7 +50,7 @@
     {
       "name": "Approved on-chain, then paid by Alpha's key under that approval",
       "ok": true,
-      "detail": "2Ew4rFD9M7CjnvbKwPtcLwkTYUFRXHxZa4R13aKpX6nb"
+      "detail": "9NezFP1ioa9ztYWG2KTb4q2ZDjL4gU5XSrMp3r3Nx4pC"
     },
     {
       "name": "0.2 SUI in SENTINEL → BLOCK (over the 0.1 SUI hard limit)",
@@ -55,21 +63,6 @@
       "detail": "abort 5 (EOverActionLimit)"
     },
     {
-      "name": "Compromised backend, agent's own key, 0.2 SUI direct call → contract refuses",
-      "ok": true,
-      "detail": "abort 7 (ENeedsApproval; and no approval above the hard limit can exist)"
-    },
-    {
-      "name": "Compromised backend, 0.06 SUI without approval → contract refuses",
-      "ok": true,
-      "detail": "abort 7 (ENeedsApproval)"
-    },
-    {
-      "name": "Compromised backend, pay unapproved Supplier C → contract refuses",
-      "ok": true,
-      "detail": "abort 4 (ESupplierNotApproved)"
-    },
-    {
       "name": "Any other key (here the owner's) cannot spend as the agent",
       "ok": true,
       "detail": "abort 1 (ENotAgentSigner)"
@@ -80,14 +73,9 @@
       "detail": ""
     },
     {
-      "name": "Paused: a direct contract call with the agent's key is refused on-chain",
-      "ok": true,
-      "detail": "abort 2 (EPaused)"
-    },
-    {
       "name": "Resumed: payments work again",
       "ok": true,
-      "detail": "H3ErV3RdvuZJqtRND3qiQgedJeJgLkTAvuz2ifF6tCxe"
+      "detail": "3Ktm8fBfhvYL77zNkdjLunc5rqu2aGXoEUNQTxJKz5sB"
     },
     {
       "name": "Audit shows decisions with real testnet digests",
@@ -95,71 +83,61 @@
       "detail": "32 events"
     },
     {
-      "name": "Revoked: a direct call with the agent's key is refused on-chain",
-      "ok": true,
-      "detail": "abort 13 (ERevoked)"
-    },
-    {
       "name": "Revocation cannot be undone, even by the owner",
       "ok": true,
       "detail": "abort 102 (ERevoked)"
     },
     {
-      "name": "The agent's key cannot withdraw from the vault",
+      "name": "Owner recovered the remaining 0.37 SUI",
       "ok": true,
-      "detail": "abort 0 (ENotOwner)"
-    },
-    {
-      "name": "Owner recovered the remaining 0.07 SUI",
-      "ok": true,
-      "detail": "0.07 SUI"
+      "detail": "0.37 SUI"
     }
   ],
   "transactions": [
     {
       "label": "Register Alpha on Sui + create and fund its vault",
-      "digest": "946agVBjzrahD8kVjo1WqeWXQnks4zFHDLkYysKVxs6P",
-      "url": "https://suiscan.xyz/testnet/tx/946agVBjzrahD8kVjo1WqeWXQnks4zFHDLkYysKVxs6P"
+      "digest": "5MQ2uNCmioCN1STXkS7nN4ZFkpyHAroFLpZ55oPtQGv9",
+      "url": "https://suiscan.xyz/testnet/tx/5MQ2uNCmioCN1STXkS7nN4ZFkpyHAroFLpZ55oPtQGv9"
     },
     {
       "label": "0.03 SUI automatic payment (agent signer, sponsored gas)",
-      "digest": "3HnhBJNdV56UcTFZucTGMcvjdnvchdaTP1bGtAeSrqzh",
-      "url": "https://suiscan.xyz/testnet/tx/3HnhBJNdV56UcTFZucTGMcvjdnvchdaTP1bGtAeSrqzh"
+      "digest": "KvUwv3tFSJDETrMM7j6FfmPivYaEFoPSVTe6ctpPfVe",
+      "url": "https://suiscan.xyz/testnet/tx/KvUwv3tFSJDETrMM7j6FfmPivYaEFoPSVTe6ctpPfVe"
     },
     {
       "label": "Owner's on-chain approval for 0.08 SUI",
-      "digest": "24aa8FcqLVBhwNR43QbCRfbNMbcrZL8j5Br5oHMBwxLw",
-      "url": "https://suiscan.xyz/testnet/tx/24aa8FcqLVBhwNR43QbCRfbNMbcrZL8j5Br5oHMBwxLw"
+      "digest": "3V6Y4AUZ3gpZaFdzPPWAduBQdyXhfACMgTLS4KHkWAeS",
+      "url": "https://suiscan.xyz/testnet/tx/3V6Y4AUZ3gpZaFdzPPWAduBQdyXhfACMgTLS4KHkWAeS"
     },
     {
       "label": "0.08 SUI approved payment (agent signer consumes approval)",
-      "digest": "2Ew4rFD9M7CjnvbKwPtcLwkTYUFRXHxZa4R13aKpX6nb",
-      "url": "https://suiscan.xyz/testnet/tx/2Ew4rFD9M7CjnvbKwPtcLwkTYUFRXHxZa4R13aKpX6nb"
+      "digest": "9NezFP1ioa9ztYWG2KTb4q2ZDjL4gU5XSrMp3r3Nx4pC",
+      "url": "https://suiscan.xyz/testnet/tx/9NezFP1ioa9ztYWG2KTb4q2ZDjL4gU5XSrMp3r3Nx4pC"
     },
     {
       "label": "Owner pauses Alpha on Sui",
-      "digest": "EzNQtwnSBZAnqJae7kUumHGVCXN6BPxDgaufLJMmWdSU",
-      "url": "https://suiscan.xyz/testnet/tx/EzNQtwnSBZAnqJae7kUumHGVCXN6BPxDgaufLJMmWdSU"
+      "digest": "4K6BegyBM9hx5rrURYvYaUBNhkVR5eqSJDY3m6RbZoaR",
+      "url": "https://suiscan.xyz/testnet/tx/4K6BegyBM9hx5rrURYvYaUBNhkVR5eqSJDY3m6RbZoaR"
     },
     {
       "label": "Owner resumes Alpha on Sui",
-      "digest": "Hh3Wf5XTVjq1YbcdYZPWZmf4w4Z9kwN6uguQAsdvVjzb",
-      "url": "https://suiscan.xyz/testnet/tx/Hh3Wf5XTVjq1YbcdYZPWZmf4w4Z9kwN6uguQAsdvVjzb"
+      "digest": "6KGNS1hjbUfLC2b4Uwvp5HkibtzXiBXFA4yapDVmhBfa",
+      "url": "https://suiscan.xyz/testnet/tx/6KGNS1hjbUfLC2b4Uwvp5HkibtzXiBXFA4yapDVmhBfa"
     },
     {
       "label": "0.02 SUI after resume",
-      "digest": "H3ErV3RdvuZJqtRND3qiQgedJeJgLkTAvuz2ifF6tCxe",
-      "url": "https://suiscan.xyz/testnet/tx/H3ErV3RdvuZJqtRND3qiQgedJeJgLkTAvuz2ifF6tCxe"
+      "digest": "3Ktm8fBfhvYL77zNkdjLunc5rqu2aGXoEUNQTxJKz5sB",
+      "url": "https://suiscan.xyz/testnet/tx/3Ktm8fBfhvYL77zNkdjLunc5rqu2aGXoEUNQTxJKz5sB"
     },
     {
       "label": "Owner revokes Alpha on Sui (permanent)",
-      "digest": "t16ntB3MPwnHLuRxWVTgeVz9yS6xk4JtvPQyH3QbUfa",
-      "url": "https://suiscan.xyz/testnet/tx/t16ntB3MPwnHLuRxWVTgeVz9yS6xk4JtvPQyH3QbUfa"
+      "digest": "FZaaVptehbUUmiuHiuyuGE6x7BYMaqWQP82XLpshXaHU",
+      "url": "https://suiscan.xyz/testnet/tx/FZaaVptehbUUmiuHiuyuGE6x7BYMaqWQP82XLpshXaHU"
     },
     {
       "label": "Owner withdraws what is left after revocation",
-      "digest": "81BpcMpz11MAQa752aXhGdXeXPsG9dvmoBChSkJWyfeM",
-      "url": "https://suiscan.xyz/testnet/tx/81BpcMpz11MAQa752aXhGdXeXPsG9dvmoBChSkJWyfeM"
+      "digest": "8L5JZ7n5TrUzttYW6E9mUGe9WSxUvaHEvQapyzqbQmbp",
+      "url": "https://suiscan.xyz/testnet/tx/8L5JZ7n5TrUzttYW6E9mUGe9WSxUvaHEvQapyzqbQmbp"
     }
   ]
 }
