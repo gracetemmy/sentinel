@@ -1,0 +1,192 @@
+{
+  "base": "http://localhost:3000",
+  "ranAt": "2026-12-26T09:58:41.042Z",
+  "passed": 37,
+  "total": 37,
+  "results": [
+    {
+      "name": "Unauthenticated agent request is refused",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "name": "POST /api/v1/agents registers the agent and returns its key once",
+      "ok": true,
+      "detail": "agt_155ea390dbf8"
+    },
+    {
+      "name": "Before a policy is active, every action is blocked",
+      "ok": true,
+      "detail": "201 BLOCK [NO_ACTIVE_POLICY] exec=NOT_STARTED"
+    },
+    {
+      "name": "POST /api/v1/policies activates the assignment policy",
+      "ok": true,
+      "detail": "policy_version=1"
+    },
+    {
+      "name": "GET /api/v1/agents/:id reflects the policy in minor units",
+      "ok": true,
+      "detail": "status=active"
+    },
+    {
+      "name": "An agent cannot act as another agent",
+      "ok": true,
+      "detail": "HTTP 403 AGENT_MISMATCH"
+    },
+    {
+      "name": "Test 1: $80 from Supplier A → ALLOW, executed",
+      "ok": true,
+      "detail": "201 ALLOW [AGENT_ACTIVE, WITHIN_AUTHORITY_WINDOW, TASK_IN_SCOPE, ACTION_PERMITTED, SUPPLIER_APPROVED, VALID_AMOUNT, WITHIN_TRANSACTION_LIMIT, WITHIN_DAILY_LIMIT, WITHIN_BUDGET, BELOW_APPROVAL_THRESHOLD] exec=COMPLETED"
+    },
+    {
+      "name": "Test 2: $120 from Supplier A → REQUIRE_APPROVAL, not executed, bound to a payload hash",
+      "ok": true,
+      "detail": "201 REQUIRE_APPROVAL [HUMAN_APPROVAL_REQUIRED] exec=NOT_STARTED approval=apr_5edd15748c9e"
+    },
+    {
+      "name": "Test 3: $70 from Supplier C → BLOCK (hard rule)",
+      "ok": true,
+      "detail": "201 BLOCK [SUPPLIER_NOT_APPROVED, DAILY_LIMIT_EXCEEDED] exec=NOT_STARTED"
+    },
+    {
+      "name": "Test 4: $520 from Supplier A → BLOCK (over total budget)",
+      "ok": true,
+      "detail": "201 BLOCK [TRANSACTION_LIMIT_EXCEEDED, DAILY_LIMIT_EXCEEDED, TOTAL_BUDGET_EXCEEDED] exec=NOT_STARTED"
+    },
+    {
+      "name": "Approving with a different payload hash is refused",
+      "ok": true,
+      "detail": "HTTP 409 APPROVAL_PAYLOAD_MISMATCH"
+    },
+    {
+      "name": "Approving without the owner's passcode is refused",
+      "ok": true,
+      "detail": "HTTP 403"
+    },
+    {
+      "name": "The agent itself cannot approve (owner session required)",
+      "ok": true,
+      "detail": "HTTP 403"
+    },
+    {
+      "name": "The owner approves the exact payload → executes, approver recorded",
+      "ok": true,
+      "detail": "200 REQUIRE_APPROVAL [HUMAN_APPROVAL_REQUIRED] exec=COMPLETED by=Demo Reviewer"
+    },
+    {
+      "name": "An approval cannot be used twice",
+      "ok": true,
+      "detail": "HTTP 409 NOT_PENDING"
+    },
+    {
+      "name": "$60 more would exceed today's $250 → BLOCK (even under the threshold)",
+      "ok": true,
+      "detail": "201 BLOCK [DAILY_LIMIT_EXCEEDED] exec=NOT_STARTED"
+    },
+    {
+      "name": "$50 brings today to exactly $250 → ALLOW",
+      "ok": true,
+      "detail": "201 ALLOW [AGENT_ACTIVE, WITHIN_AUTHORITY_WINDOW, TASK_IN_SCOPE, ACTION_PERMITTED, SUPPLIER_APPROVED, VALID_AMOUNT, WITHIN_TRANSACTION_LIMIT, WITHIN_DAILY_LIMIT, WITHIN_BUDGET, BELOW_APPROVAL_THRESHOLD] exec=COMPLETED"
+    },
+    {
+      "name": "One more cent today → BLOCK (DAILY_LIMIT_EXCEEDED)",
+      "ok": true,
+      "detail": "201 BLOCK [DAILY_LIMIT_EXCEEDED] exec=NOT_STARTED"
+    },
+    {
+      "name": "Non-integer amount_minor is rejected",
+      "ok": true,
+      "detail": "HTTP 400"
+    },
+    {
+      "name": "A currency other than the policy's is rejected",
+      "ok": true,
+      "detail": "HTTP 400"
+    },
+    {
+      "name": "Same idempotency key and payload → the original result, not a second execution",
+      "ok": true,
+      "detail": "first=act_a0bc3116cb5e replay=act_a0bc3116cb5e"
+    },
+    {
+      "name": "Same key with a different amount → 409 IDEMPOTENCY_KEY_REUSED",
+      "ok": true,
+      "detail": "HTTP 409"
+    },
+    {
+      "name": "A request without an idempotency key is rejected",
+      "ok": true,
+      "detail": "HTTP 400"
+    },
+    {
+      "name": "6 simultaneous $90 purchases → exactly 2 allowed, daily limit never exceeded",
+      "ok": true,
+      "detail": "allowed=2 daily_used_minor=18000"
+    },
+    {
+      "name": "5 simultaneous requests with one idempotency key → one action, executed once",
+      "ok": true,
+      "detail": "distinct_actions=1 spent_minor=18500"
+    },
+    {
+      "name": "Exactly $100 → REQUIRE_APPROVAL",
+      "ok": true,
+      "detail": "201 REQUIRE_APPROVAL [HUMAN_APPROVAL_REQUIRED] exec=NOT_STARTED"
+    },
+    {
+      "name": "An agent presenting an approval id does not authorize a new request",
+      "ok": true,
+      "detail": "201 REQUIRE_APPROVAL [HUMAN_APPROVAL_REQUIRED] exec=NOT_STARTED claim=APPROVAL_NOT_TRANSFERABLE"
+    },
+    {
+      "name": "A modified amount gets a new approval bound to a different payload",
+      "ok": true,
+      "detail": "201 REQUIRE_APPROVAL [HUMAN_APPROVAL_REQUIRED] exec=NOT_STARTED"
+    },
+    {
+      "name": "$99.99 → ALLOW",
+      "ok": true,
+      "detail": "201 ALLOW [AGENT_ACTIVE, WITHIN_AUTHORITY_WINDOW, TASK_IN_SCOPE, ACTION_PERMITTED, SUPPLIER_APPROVED, VALID_AMOUNT, WITHIN_TRANSACTION_LIMIT, WITHIN_DAILY_LIMIT, WITHIN_BUDGET, BELOW_APPROVAL_THRESHOLD] exec=COMPLETED"
+    },
+    {
+      "name": "Rejected approvals release their reserved budget",
+      "ok": true,
+      "detail": "reserved_minor=0 spent_minor=9999"
+    },
+    {
+      "name": "A paused agent is blocked",
+      "ok": true,
+      "detail": "201 BLOCK [AGENT_NOT_ACTIVE] exec=NOT_STARTED"
+    },
+    {
+      "name": "Test 5: revoked agent, $50 from Supplier A → BLOCK",
+      "ok": true,
+      "detail": "201 BLOCK [AGENT_REVOKED] exec=NOT_STARTED"
+    },
+    {
+      "name": "Revocation is permanent (resume refused)",
+      "ok": true,
+      "detail": "HTTP 409 AGENT_REVOKED"
+    },
+    {
+      "name": "GET /api/v1/agents/:id/actions lists decisions with separate execution status and policy version",
+      "ok": true,
+      "detail": "9 actions"
+    },
+    {
+      "name": "Audit log records every required event type",
+      "ok": true,
+      "detail": "338 events"
+    },
+    {
+      "name": "Audit hash chain verifies",
+      "ok": true,
+      "detail": "{\"ok\":true,\"length\":338}"
+    },
+    {
+      "name": "No API key or passcode appears in the audit log",
+      "ok": true
+    }
+  ]
+}

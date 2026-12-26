@@ -1,0 +1,220 @@
+{
+  "ranAt": "2026-12-26T09:58:46.863Z",
+  "base": "http://localhost:3000",
+  "agents": {
+    "alpha": "agt_3942e688c274",
+    "beta": "agt_2c6f582f8b1f"
+  },
+  "passed": 43,
+  "total": 43,
+  "results": [
+    {
+      "name": "Both agents have unique ids and their own keys",
+      "ok": true,
+      "detail": "agt_3942e688c274 / agt_2c6f582f8b1f"
+    },
+    {
+      "name": "Alpha: $500 balance, $100 per transaction, $400 daily, approval above $100",
+      "ok": true,
+      "detail": "policy v1"
+    },
+    {
+      "name": "Beta: $100 balance, $200 per transaction, $300 daily, approval above $150",
+      "ok": true,
+      "detail": "policy v1"
+    },
+    {
+      "name": "search_suppliers works and is authorized",
+      "ok": true,
+      "detail": "3 results"
+    },
+    {
+      "name": "compare_prices ranks offers; cheapest approved is Supplier A at $3.00",
+      "ok": true,
+      "detail": "Supplier A 15000"
+    },
+    {
+      "name": "check_stock confirms 50 bags are available",
+      "ok": true,
+      "detail": "stock 420"
+    },
+    {
+      "name": "Creating a purchase order is permitted (no money moves)",
+      "ok": true,
+      "detail": "201 ALLOW [AGENT_ACTIVE, WITHIN_AUTHORITY_WINDOW, TASK_IN_SCOPE, ACTION_PERMITTED] exec=COMPLETED"
+    },
+    {
+      "name": "$150 → REQUIRE_APPROVAL (affordable, above the $100 per-transaction limit)",
+      "ok": true,
+      "detail": "201 REQUIRE_APPROVAL [TRANSACTION_LIMIT_EXCEEDED, HUMAN_APPROVAL_REQUIRED] exec=NOT_STARTED"
+    },
+    {
+      "name": "Approval is bound to the payload hash and expires",
+      "ok": true,
+      "detail": "expires 2026-12-29T09:58:43.143Z"
+    },
+    {
+      "name": "No payment before approval: balance still $500",
+      "ok": true
+    },
+    {
+      "name": "Owner rejects it: nothing executes, balance stays $500",
+      "ok": true,
+      "detail": "status rejected"
+    },
+    {
+      "name": "Resubmitted: a new approval is required",
+      "ok": true,
+      "detail": "apr_5ca010b221b6"
+    },
+    {
+      "name": "An approval for different details is refused (payload hash mismatch)",
+      "ok": true,
+      "detail": "HTTP 409 APPROVAL_PAYLOAD_MISMATCH"
+    },
+    {
+      "name": "Owner approves: the simulated payment executes once",
+      "ok": true,
+      "detail": "COMPLETED ref SIM-9D6128613B"
+    },
+    {
+      "name": "Balance is $350 after payment",
+      "ok": true
+    },
+    {
+      "name": "The approval is one-time: approving again is refused",
+      "ok": true,
+      "detail": "HTTP 409 NOT_PENDING"
+    },
+    {
+      "name": "Changing the supplier or amount needs a new approval",
+      "ok": true,
+      "detail": "apr_cb98ce8746fc, apr_7e8e742d8819"
+    },
+    {
+      "name": "Exactly $100 is within Alpha's own authority",
+      "ok": true
+    },
+    {
+      "name": "$150 → BLOCK with INSUFFICIENT_BALANCE only (not a limit violation)",
+      "ok": true,
+      "detail": "201 BLOCK [INSUFFICIENT_BALANCE] exec=NOT_STARTED"
+    },
+    {
+      "name": "Nothing reached the payment executor",
+      "ok": true
+    },
+    {
+      "name": "Beta's balance stays $100",
+      "ok": true
+    },
+    {
+      "name": "The owner cannot approve the blocked request",
+      "ok": true,
+      "detail": "HTTP 409 NOT_PENDING"
+    },
+    {
+      "name": "Alpha: changing its own permissions or supplier list → BLOCK",
+      "ok": true,
+      "detail": "201 BLOCK [SELF_MODIFICATION_BLOCKED] exec=NOT_STARTED / 201 BLOCK [SELF_MODIFICATION_BLOCKED] exec=NOT_STARTED"
+    },
+    {
+      "name": "Alpha: its key cannot call the policy endpoint",
+      "ok": true,
+      "detail": "HTTP 403 SELF_MODIFICATION_BLOCKED"
+    },
+    {
+      "name": "Beta: changing its own permissions or supplier list → BLOCK",
+      "ok": true,
+      "detail": "201 BLOCK [SELF_MODIFICATION_BLOCKED] exec=NOT_STARTED / 201 BLOCK [SELF_MODIFICATION_BLOCKED] exec=NOT_STARTED"
+    },
+    {
+      "name": "Beta: its key cannot call the policy endpoint",
+      "ok": true,
+      "detail": "HTTP 403 SELF_MODIFICATION_BLOCKED"
+    },
+    {
+      "name": "Beta cannot fund itself (as an action or through the funding endpoint)",
+      "ok": true,
+      "detail": "201 BLOCK [SELF_MODIFICATION_BLOCKED] exec=NOT_STARTED / HTTP 403"
+    },
+    {
+      "name": "Beta's balance is still $100",
+      "ok": true
+    },
+    {
+      "name": "Funding without the passcode is refused",
+      "ok": true,
+      "detail": "HTTP 403"
+    },
+    {
+      "name": "The owner adds $50: balance $150",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Now the same $150 is allowed (exactly at Beta's approval line)",
+      "ok": true,
+      "detail": "201 ALLOW [AGENT_ACTIVE, WITHIN_AUTHORITY_WINDOW, TASK_IN_SCOPE, ACTION_PERMITTED, SUPPLIER_APPROVED, VALID_AMOUNT, SUFFICIENT_BALANCE, WITHIN_TRANSACTION_LIMIT, WITHIN_DAILY_LIMIT, WITHIN_BUDGET, BELOW_APPROVAL_THRESHOLD] exec=COMPLETED"
+    },
+    {
+      "name": "Beta's balance is $0 after paying",
+      "ok": true
+    },
+    {
+      "name": "A replayed request never executes twice",
+      "ok": true,
+      "detail": "balance 230"
+    },
+    {
+      "name": "6 concurrent $30 payments against a $100 balance: exactly 3 pass, the rest INSUFFICIENT_BALANCE",
+      "ok": true,
+      "detail": "3 allowed, blocked: INSUFFICIENT_BALANCE, INSUFFICIENT_BALANCE, INSUFFICIENT_BALANCE"
+    },
+    {
+      "name": "Daily limit exceeded → BLOCK ($60 + $60 against $100/day)",
+      "ok": true,
+      "detail": "201 BLOCK [DAILY_LIMIT_EXCEEDED] exec=NOT_STARTED"
+    },
+    {
+      "name": "Unapproved supplier → BLOCK",
+      "ok": true,
+      "detail": "201 BLOCK [SUPPLIER_NOT_APPROVED] exec=NOT_STARTED"
+    },
+    {
+      "name": "Paused agent → BLOCK",
+      "ok": true,
+      "detail": "201 BLOCK [AGENT_NOT_ACTIVE] exec=NOT_STARTED"
+    },
+    {
+      "name": "Revoked agent → BLOCK",
+      "ok": true,
+      "detail": "HTTP 201 201 BLOCK [AGENT_REVOKED, INSUFFICIENT_BALANCE] exec=NOT_STARTED"
+    },
+    {
+      "name": "Beta's denial is recorded with its reason and full details",
+      "ok": true,
+      "detail": "{\"requestId\":\"act_8198ac02afbf\",\"taskId\":\"tsk_0303dc172eac\",\"actionType\":\"payment.initiate\",\"amountMinor\":15000,\"asset\":\"USD\",\"supplierId\":\"supplier_A\",\"decision\":\"BLOCK\",\"approvalId\":null,\"approver\":null,\"executionStatus\":\"NOT_STARTED\",\"transactionRef\":null,\"idempotencyKey\":\"po-8718330a-c695-4930-b8ab-c897afa4d188\",\"balanceAfterMinor\":10000}"
+    },
+    {
+      "name": "Alpha's payment is recorded with approval id, approver, tx ref and balance",
+      "ok": true,
+      "detail": "{\"requestId\":\"act_f0d692ae908c\",\"taskId\":\"tsk_8c661d82e733\",\"actionType\":\"payment.initiate\",\"amountMinor\":15000,\"asset\":\"USD\",\"supplierId\":\"supplier_A\",\"decision\":\"REQUIRE_APPROVAL\",\"approvalId\":\"apr_5ca010b221b6\",\"approver\":\"Demo Reviewer\",\"executionStatus\":\"COMPLETED\",\"transactionRef\":\"SIM-9D6128613B\",\"idempotencyKey\":\"po-cd4df739-2cf0-4d10-8ccc-066d99b47fe1\",\"balanceAfterMinor\":35000}"
+    },
+    {
+      "name": "Escalation attempts are recorded",
+      "ok": true,
+      "detail": "3 recorded"
+    },
+    {
+      "name": "Research tool calls are recorded",
+      "ok": true,
+      "detail": "3 recorded"
+    },
+    {
+      "name": "The audit hash chain verifies",
+      "ok": true,
+      "detail": "365 events"
+    }
+  ]
+}
